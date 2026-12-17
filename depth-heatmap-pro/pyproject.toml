@@ -1,0 +1,30 @@
+[project]
+name = "depth-heatmap-camera"
+version = "0.1.0"
+description = "Realtime camera depth heatmap, distance warning, and two-point calibration using Apple Depth Pro."
+requires-python = ">=3.9,<3.13"
+dependencies = [
+  "numpy<2",
+  "opencv-python>=4.9",
+  "pillow>=10",
+  "torch",
+  "torchvision",
+  "timm",
+  "pillow-heif",
+  "matplotlib",
+]
+
+[project.scripts]
+depth-heatmap-camera = "depth_heatmap_app.app:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+

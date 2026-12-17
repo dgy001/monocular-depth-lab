@@ -1,0 +1,17 @@
+{
+  "name": "webcam-depth-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "backend": "bash scripts/start_metric_backend.sh",
+    "backend:fast": "bash scripts/start_metric_backend.sh",
+    "backend:moge": "bash scripts/start_moge_backend.sh",
+    "dev": "vite --host 0.0.0.0 --port 5176",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "vite": "^7.2.7"
+  }
+}

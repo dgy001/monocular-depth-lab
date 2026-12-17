@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Browser demo for real-time monocular relative depth estimation with Depth Anything V2 and Transformers.js."
+    />
+    <title>Relative Depth Lab</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar" aria-label="Demo status">
+        <div>
+          <p class="eyebrow">Monocular relative depth</p>
+          <h1>Relative Depth Lab</h1>
+        </div>
+        <div class="status-cluster">
+          <span id="statusDot" class="status-dot status-dot--idle" aria-hidden="true"></span>
+          <span id="statusText">等待输入源</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage" aria-label="Live depth workspace">
+          <div class="viewer-grid">
+            <article class="viewer viewer--source">
+              <div class="viewer-header">
+                <div>
+                  <span class="viewer-kicker">Input</span>
+                  <h2>单目画面</h2>
+                </div>
+                <span id="sourceBadge" class="badge">无输入</span>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="inputCanvas" width="960" height="540"></canvas>
+                <div id="emptyState" class="empty-state">
+                  <strong>选择摄像头或上传视频</strong>
+                  <span>画面会在本机浏览器内逐帧处理。</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="viewer viewer--depth">
+              <div class="viewer-header">
+                <div>
+                  <span class="viewer-kicker">Depth</span>
+                  <h2>相对深度图</h2>
+                </div>
+                <span id="modeBadge" class="badge badge--warn">启发式待命</span>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="depthCanvas" width="960" height="540"></canvas>
+                <div class="legend" aria-label="Relative depth legend">
+                  <span>相对远</span>
+                  <div class="legend-ramp"></div>
+                  <span>相对近</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <section class="relation-panel" aria-label="Relative depth explanation">
+            <div>
+              <p class="eyebrow">Relationship</p>
+              <h2>近远关系说明</h2>
+            </div>
+            <p id="relationText">
+              深度值只在同一帧内表达相对近远，不能解释为米、厘米或跨镜头的绝对距离。
+            </p>
+            <div class="relation-meter" aria-hidden="true">
+              <span id="farMarker" style="left: 18%"></span>
+              <span id="nearMarker" style="left: 82%"></span>
+            </div>
+            <div class="relation-labels">
+              <span>远端百分位</span>
+              <span>近端百分位</span>
+            </div>
+          </section>
+        </section>
+
+        <aside class="controls" aria-label="Controls and metrics">
+          <section class="control-section control-section--primary">
+            <div class="button-row">
+              <button id="cameraButton" class="button button--primary" type="button">启动摄像头</button>
+              <label class="button button--ghost file-button">
+                上传视频
+                <input id="fileInput" type="file" accept="video/*,image/*" />
+              </label>
+            </div>
+            <div class="button-row">
+              <button id="loadModelButton" class="button" type="button">加载深度模型</button>
+              <button id="fallbackButton" class="button button--ghost" type="button">使用降级模式</button>
+            </div>
+            <div class="button-row">
+              <button id="pauseButton" class="button button--ghost" type="button">暂停处理</button>
+              <button id="snapshotButton" class="button button--ghost" type="button">保存深度图</button>
+            </div>
+          </section>
+
+          <section class="control-section">
+            <h2>模型</h2>
+            <label class="field">
+              <span>Depth model</span>
+              <select id="modelSelect">
+                <option value="onnx-community/depth-anything-v2-small-ONNX" selected>
+                  Depth Anything V2 Small ONNX
+                </option>
+                <option value="onnx-community/depth-anything-v2-small">
+                  Depth Anything V2 Small
+                </option>
+                <option value="onnx-community/depth-anything-v2-base-ONNX">
+                  Depth Anything V2 Base ONNX
+                </option>
+              </select>
+            </label>
+            <div class="field-grid">
+              <label class="field">
+                <span>Backend</span>
+                <select id="backendSelect">
+                  <option value="auto" selected>自动</option>
+                  <option value="webgpu">WebGPU</option>
+                  <option value="wasm">WASM</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>DType</span>
+                <select id="dtypeSelect">
+                  <option value="auto" selected>自动</option>
+                  <option value="q8">q8</option>
+                  <option value="fp32">fp32</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section class="control-section">
+            <h2>实时参数</h2>
+            <div class="field-grid">
+              <label class="field">
+                <span>推理尺寸</span>
+                <select id="resolutionSelect">
+                  <option value="256">256 px</option>
+                  <option value="384" selected>384 px</option>
+                  <option value="512">512 px</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>目标 FPS</span>
+                <select id="targetFpsSelect">
+                  <option value="2">2</option>
+                  <option value="4" selected>4</option>
+                  <option value="8">8</option>
+                  <option value="15">15</option>
+                  <option value="30">30</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              <span>色带</span>
+              <select id="colorMapSelect">
+                <option value="magma" selected>Magma</option>
+                <option value="turbo">Turbo</option>
+                <option value="mono">Mono</option>
+              </select>
+            </label>
+            <label class="range-field">
+              <span>时序平滑 <output id="smoothingValue">0.35</output></span>
+              <input id="smoothingRange" type="range" min="0" max="0.85" step="0.05" value="0.35" />
+            </label>
+            <div class="toggle-grid">
+              <label class="toggle">
+                <input id="edgeToggle" type="checkbox" checked />
+                <span>深度边缘</span>
+              </label>
+              <label class="toggle">
+                <input id="invertToggle" type="checkbox" />
+                <span>反转近远</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="metrics" aria-label="Runtime metrics">
+            <h2>指标</h2>
+            <dl>
+              <div>
+                <dt>输出 FPS</dt>
+                <dd id="fpsMetric">0.0</dd>
+              </div>
+              <div>
+                <dt>推理耗时</dt>
+                <dd id="latencyMetric">0 ms</dd>
+              </div>
+              <div>
+                <dt>输入帧</dt>
+                <dd id="frameMetric">-</dd>
+              </div>
+              <div>
+                <dt>运行模式</dt>
+                <dd id="runtimeMetric">待命</dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <video id="sourceVideo" playsinline muted crossorigin="anonymous"></video>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

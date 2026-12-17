@@ -1,0 +1,7 @@
+node_modules/
+dist/
+output/
+.playwright-cli/
+.models/
+.DS_Store
+*.log

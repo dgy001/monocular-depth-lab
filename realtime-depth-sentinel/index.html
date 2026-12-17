@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Realtime Depth Sentinel</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="monitor">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Realtime Metric Depth</p>
+            <h1>深度热力图预警</h1>
+          </div>
+          <div id="backendBadge" class="status-badge">后端未连接</div>
+        </header>
+
+        <section class="viewport-panel">
+          <div id="warningBanner" class="warning-banner" role="status" aria-live="polite">
+            <strong>距离安全</strong>
+            <span>中心区域未检测到 2.00m 内目标</span>
+          </div>
+
+          <div id="cameraViewport" class="camera-viewport">
+            <video id="cameraVideo" muted playsinline></video>
+            <canvas id="heatmapCanvas" aria-label="深度热力图"></canvas>
+            <div id="safeRegion" class="safe-region" aria-hidden="true"></div>
+            <div class="crosshair" aria-hidden="true">
+              <span></span>
+              <span></span>
+            </div>
+            <div id="anchorLayer" class="anchor-layer" aria-hidden="true"></div>
+            <div id="emptyState" class="empty-state">
+              <strong>等待输入</strong>
+              <span>启动摄像头或合成输入后，这里会实时显示 RGB 画面和深度热力图。</span>
+            </div>
+          </div>
+
+          <div class="hud-grid">
+            <article class="hud-card primary-readout">
+              <span>中心点距离</span>
+              <strong id="centerDistance">--</strong>
+              <small id="centerMeta">等待深度帧</small>
+            </article>
+            <article class="hud-card">
+              <span>中心 75% 最近距离</span>
+              <strong id="regionDistance">--</strong>
+              <small id="regionMeta">阈值 2.00m</small>
+            </article>
+            <article class="hud-card">
+              <span>热力图 FPS</span>
+              <strong id="fpsReadout">0.0</strong>
+              <small id="latencyReadout">延迟 --</small>
+            </article>
+            <article class="hud-card">
+              <span>模型状态</span>
+              <strong id="modelReadout">Preview</strong>
+              <small id="calibrationReadout">未校准</small>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <aside class="control-panel">
+        <section class="control-section">
+          <div class="section-title">
+            <p>Input</p>
+            <h2>实时输入</h2>
+          </div>
+          <div class="button-row">
+            <button id="startCameraBtn" class="primary-button" type="button">启动摄像头</button>
+            <button id="startSyntheticBtn" class="secondary-button" type="button">合成输入</button>
+            <button id="stopBtn" class="secondary-button" type="button">停止</button>
+          </div>
+          <p id="cameraStatus" class="muted-line">相机未启动</p>
+        </section>
+
+        <section class="control-section">
+          <div class="section-title">
+            <p>Model</p>
+            <h2>模型与帧率</h2>
+          </div>
+
+          <label>
+            模型后端
+            <select id="modelMode">
+              <option value="depth-pro-hf">Depth Pro 后端（质量优先）</option>
+              <option value="vda-small">Metric VDA Small（速度优先）</option>
+              <option value="frontend">前端预览（无真实模型）</option>
+            </select>
+          </label>
+
+          <label>
+            后端地址
+            <input id="backendUrl" type="url" value="http://127.0.0.1:7865/predict" />
+          </label>
+
+          <div class="two-col">
+            <label>
+              目标 FPS
+              <input id="targetFps" type="number" min="1" max="30" step="1" value="15" />
+            </label>
+            <label>
+              推理长边
+              <input id="longEdge" type="number" min="128" max="768" step="16" value="320" />
+            </label>
+          </div>
+
+          <div class="range-row">
+            <label for="heatmapOpacity">热力图透明度</label>
+            <input id="heatmapOpacity" type="range" min="0.15" max="0.95" step="0.05" value="0.62" />
+            <strong id="heatmapOpacityValue">62%</strong>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <div class="section-title">
+            <p>Alert</p>
+            <h2>测距预警</h2>
+          </div>
+          <div class="two-col">
+            <label>
+              预警距离
+              <input id="alertDistance" type="number" min="0.1" max="20" step="0.05" value="2.00" />
+            </label>
+            <label>
+              中心区域
+              <input id="regionScale" type="number" min="0.1" max="1" step="0.05" value="0.75" />
+            </label>
+          </div>
+          <label class="check-row">
+            <input id="soundEnabled" type="checkbox" checked />
+            <span>触发时发出声音预警</span>
+          </label>
+          <p class="muted-line">预警按中心区域内的最近距离判断；中心点读数单独显示。</p>
+        </section>
+
+        <section class="control-section">
+          <div class="section-title">
+            <p>Calibration</p>
+            <h2>两点校准</h2>
+          </div>
+
+          <div class="segmented" role="group" aria-label="选择校准点">
+            <button id="selectAnchorA" class="is-active" type="button">点 A</button>
+            <button id="selectAnchorB" type="button">点 B</button>
+          </div>
+
+          <p class="muted-line">在画面上点击放置 A/B 点，然后输入这两个点到摄像机的真实距离。</p>
+
+          <div class="anchor-form">
+            <label>
+              A 点距离
+              <input id="anchorADistance" type="number" min="0.05" max="60" step="0.05" value="1.00" />
+            </label>
+            <span id="anchorARaw">未采样</span>
+          </div>
+          <div class="anchor-form">
+            <label>
+              B 点距离
+              <input id="anchorBDistance" type="number" min="0.05" max="60" step="0.05" value="3.00" />
+            </label>
+            <span id="anchorBRaw">未采样</span>
+          </div>
+
+          <div class="button-row">
+            <button id="setAnchorCenterBtn" class="secondary-button" type="button">用中心设为当前点</button>
+            <button id="clearCalibrationBtn" class="secondary-button" type="button">清空校准</button>
+          </div>
+          <div id="fitSummary" class="fit-summary">等待两个有效采样点</div>
+        </section>
+      </aside>
+    </main>
+
+    <canvas id="workCanvas" hidden></canvas>
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

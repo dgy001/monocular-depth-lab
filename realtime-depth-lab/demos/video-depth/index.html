@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Video Depth Geometry Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Realtime video depth demo</p>
+          <h1>Video Depth Geometry Lab</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+          <span id="statusText">待启动</span>
+          <button id="cameraButton" class="primary-button" type="button">启动摄像头</button>
+          <button id="syntheticButton" type="button">合成场景</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="stream-area" aria-label="实时深度对比">
+          <div class="comparison-grid">
+            <article class="viewport viewport-source">
+              <div class="viewport-label">
+                <span>Camera / Source</span>
+                <strong id="inputModeLabel">idle</strong>
+              </div>
+              <canvas id="sourceCanvas" width="192" height="108"></canvas>
+            </article>
+
+            <article class="viewport">
+              <div class="viewport-label">
+                <span>Single-frame depth</span>
+                <strong>raw</strong>
+              </div>
+              <canvas id="rawDepthCanvas" width="192" height="108"></canvas>
+            </article>
+
+            <article class="viewport">
+              <div class="viewport-label">
+                <span>Temporal stable depth</span>
+                <strong>filtered</strong>
+              </div>
+              <canvas id="stableDepthCanvas" width="192" height="108"></canvas>
+            </article>
+          </div>
+
+          <article class="geometry-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Motion / Geometry</p>
+                <h2 id="geometryTitle">稀疏运动与相机趋势</h2>
+              </div>
+              <div class="segmented" role="tablist" aria-label="几何视图">
+                <button id="motionViewButton" class="active" type="button">运动</button>
+                <button id="pointViewButton" type="button">点云</button>
+              </div>
+            </div>
+            <canvas id="geometryCanvas" width="720" height="405"></canvas>
+          </article>
+        </section>
+
+        <aside class="inspector" aria-label="实时指标和控制">
+          <section class="metric-stack">
+            <div class="metric-row">
+              <span>FPS</span>
+              <strong id="fpsValue">0.0</strong>
+            </div>
+            <div class="metric-row">
+              <span>Raw flicker</span>
+              <strong id="rawFlickerValue">0.000</strong>
+            </div>
+            <div class="metric-bar" aria-hidden="true">
+              <span id="rawFlickerBar"></span>
+            </div>
+            <div class="metric-row">
+              <span>Stable flicker</span>
+              <strong id="stableFlickerValue">0.000</strong>
+            </div>
+            <div class="metric-bar" aria-hidden="true">
+              <span id="stableFlickerBar"></span>
+            </div>
+            <div class="metric-row">
+              <span>稳定收益</span>
+              <strong id="gainValue">0%</strong>
+            </div>
+          </section>
+
+          <section class="control-section">
+            <label for="smoothingSlider">
+              <span>时序稳定强度</span>
+              <output id="smoothingValue">72%</output>
+            </label>
+            <input id="smoothingSlider" type="range" min="0" max="95" value="72" />
+          </section>
+
+          <section class="control-section">
+            <label for="resolutionSelect">处理分辨率</label>
+            <select id="resolutionSelect">
+              <option value="160x90">160 x 90</option>
+              <option value="192x108" selected>192 x 108</option>
+              <option value="256x144">256 x 144</option>
+            </select>
+          </section>
+
+          <section class="motion-readout">
+            <div>
+              <span>Global flow</span>
+              <strong id="flowValue">dx 0.0 / dy 0.0</strong>
+            </div>
+            <div>
+              <span>Feature tracks</span>
+              <strong id="trackValue">0</strong>
+            </div>
+            <div>
+              <span>Camera trend</span>
+              <strong id="trendValue">等待运动</strong>
+            </div>
+          </section>
+
+          <section class="adapter-note">
+            <h2>Model adapter</h2>
+            <p>
+              当前默认使用轻量深度代理，接口已按视频深度模型替换路径拆分。可接入
+              Video Depth Anything、DepthCrafter、VGGT 或 InfiniteVGGT 风格的推理输出。
+            </p>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <video id="cameraVideo" playsinline muted></video>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
