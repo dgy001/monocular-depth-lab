@@ -4,11 +4,11 @@
 
 ## 运行
 
-推荐从项目根目录运行统一入口：
+从整个仓库根目录运行统一入口。
 
 ```bash
-cd "/Users/intdgy/Documents/New project 2"
-npm install
+cd "realtime-depth-lab"
+npm ci
 npm run dev
 ```
 

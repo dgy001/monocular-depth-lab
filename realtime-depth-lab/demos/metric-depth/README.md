@@ -4,11 +4,11 @@
 
 ## 根应用运行
 
-推荐从项目根目录运行统一入口：
+从整个仓库根目录运行统一入口。
 
 ```bash
-cd "/Users/intdgy/Documents/New project 2"
-npm install
+cd "realtime-depth-lab"
+npm ci
 npm run dev
 ```
 
@@ -23,7 +23,7 @@ http://127.0.0.1:7861/predict
 启动后端：
 
 ```bash
-cd "/Users/intdgy/Documents/New project 2/demos/metric-depth"
+cd "realtime-depth-lab/demos/metric-depth"
 bash scripts/start_backend.sh
 ```
 

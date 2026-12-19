@@ -12,8 +12,8 @@
 摄像头 API 需要 `localhost` 或 HTTPS 上下文：
 
 ```bash
-cd "/Users/intdgy/Documents/New project 2/demos/video-depth"
-python3 -m http.server 5176
+cd "realtime-depth-lab/demos/video-depth"
+python3 -m http.server 5176 --bind 127.0.0.1
 ```
 
 打开：
@@ -50,7 +50,7 @@ Video Depth Anything、DepthCrafter 这类方向通常直接建模跨帧时序�
 启动真实 VDA-small metric streaming 后端：
 
 ```bash
-cd "/Users/intdgy/Documents/New project 2/demos/video-depth"
+cd "realtime-depth-lab/demos/video-depth"
 bash scripts/start_vda_backend.sh
 ```
 

@@ -16,15 +16,15 @@
 
 ## 运行
 
-开两个终端：
+在仓库根目录打开两个终端，首次运行先在 depth-monitor-moge2 中执行 npm ci。
 
 ```bash
-cd "/Users/intdgy/Documents/New project 4/WebcamDepthLab"
+cd "depth-monitor-moge2"
 npm run backend
 ```
 
 ```bash
-cd "/Users/intdgy/Documents/New project 4/WebcamDepthLab"
+cd "depth-monitor-moge2"
 npm run dev
 ```
 

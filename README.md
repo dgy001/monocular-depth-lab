@@ -1,36 +1,38 @@
-# 📐 Monocular Depth Lab
+# Monocular Depth Lab · 单目深度实验
 
-> **Metric 3D distance from a single camera—no LiDAR required.**
-> Six real-time monocular depth benches spanning **iPadOS Core ML + ARKit**, **Apple Depth Pro**, **MoGe-2**, **Depth Anything V2 Metric**, and **Browser ONNX / WebAssembly**.
->
-> *无 LiDAR 的单目摄像头公制测距全景实验台：从 iPadOS 原生 Core ML + ARKit 尺度融合，到桌面端 Depth Pro / MoGe-2 / 浏览器端 ONNX 实时热力图与 2 米近距预警。*
+Six experiments compare relative depth, metric estimates, sparse calibration and video stability. Different colors in a relative depth map indicate ordering. Measurements in meters require calibration or a metric model.
 
-Single-camera depth networks usually output *relative* disparity ("closer vs. farther"), not real meters. This repository documents my progressive journey solving **real-time metric monocular ranging** across mobile, Python GPU/MPS, and browser stacks.
+## Start with the browser
 
----
+Use Node.js 24. Run the following from the repository root.
 
-### 🗂️ What's Inside (6 Benches)
+```sh
+cd realtime-depth-lab
+npm ci
+npm run dev
+```
 
-| Directory | Stack | Core Idea |
-| :--- | :--- | :--- |
-| [`ipados-monocular-measure/`](./ipados-monocular-measure) | **Swift / ARKit / Core ML** | Native iPadOS app fusing Core ML **Depth Anything V2 Small** with **ARKit visual-inertial odometry** & sparse plane raycasts to lock metric scale **without LiDAR (`sceneDepth` disabled)** |
-| [`depth-heatmap-pro/`](./depth-heatmap-pro) | **Python / Apple Depth Pro** | Live USB/webcam metric depth heatmap, center crosshair distance, **2.0 m proximity warning + beep**, and persistent 2-point real-world calibration |
-| [`depth-monitor-moge2/`](./depth-monitor-moge2) | **React + Python (MoGe-2 / DA-V2 Metric)** | Continuity Camera / webcam live monitor switching between fast `Depth-Anything-V2-Metric-Indoor-Small` and `MoGe-2` |
-| [`realtime-depth-lab/`](./realtime-depth-lab) | **React + TypeScript + Python** | Multi-pipeline benchmark suite comparing 6 monocular depth approaches side-by-side |
-| [`webcam-depth-lab/`](./webcam-depth-lab) | **Browser ONNX / Transformers.js** | Pure client-side Depth Anything inference with live 2-point metric fitting |
-| [`realtime-depth-sentinel/`](./realtime-depth-sentinel) | **Vanilla JS / WebGL** | Lightweight proximity-sentinel prototype with 75% center-zone 2 m alert |
+Open the URL printed by Vite. Start with relative depth. The first model load may require network access. Panels marked **preview** are simulated until their corresponding Python service is running.
 
----
+## Choose a bench
 
-### 🚀 Getting Started
+| Experiment | What to look for |
+| --- | --- |
+| [Realtime Depth Lab](realtime-depth-lab/README.md) | Compare six pipelines in one interface |
+| [Webcam Depth Lab](webcam-depth-lab/README.md) | Fit scale from two points in the browser |
+| [Depth Monitor](depth-monitor-moge2/README.md) | Compare MoGe-2 and metric depth backends |
+| [Depth Sentinel](realtime-depth-sentinel/README.md) | Inspect a center-region proximity threshold |
+| [Depth Heatmap Pro](depth-heatmap-pro/README.md) | View a Python heatmap using Apple Depth Pro |
+| [Monocular Measure](ipados-monocular-measure/README.md) | Pair a Core ML estimate with ARKit on a physical iPad |
 
-* **iPadOS App (`ipados-monocular-measure/`):**
-  1. Download the Apple Core ML package (excluded from git due to GitHub file size limits):
-     ```bash
-     cd ipados-monocular-measure
-     ./scripts/download_depth_anything_v2.sh
-     ```
-  2. Open `MonocularMeasure.xcodeproj` in Xcode, pick your Development Team, and run on a physical iPad (ARKit + camera require real hardware).
+## Native iPad setup
 
-* **Python / Web Benches:**
-  Model weights (`.onnx`, `.pth`, `.mlpackage`) are excluded from this repository via `.gitignore`; each subproject's README details how to install dependencies and fetch weights on first run.
+从仓库根目录执行以下命令，下载权重后在 Xcode 中选择自己的签名团队。实机验证需要支持 ARKit 的 iPad 及相机权限。
+
+```sh
+cd ipados-monocular-measure
+./scripts/download_depth_anything_v2.sh
+open MonocularMeasure.xcodeproj
+```
+
+CI builds three browser clients and checks the sentinel script. It does not validate camera calibration, model accuracy or obstacle safety. Keep camera captures and downloaded weights local.

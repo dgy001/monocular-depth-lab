@@ -5,7 +5,7 @@ Depth Anything 3 is used here as a spatially consistent relative-geometry backen
 ## Start Backend
 
 ```bash
-cd "/Users/intdgy/Documents/New project 2"
+cd "realtime-depth-lab"
 bash demos/depth-anything-3/scripts/start_da3_backend.sh
 ```
 

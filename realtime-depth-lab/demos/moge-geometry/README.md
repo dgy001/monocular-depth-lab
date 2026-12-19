@@ -5,7 +5,7 @@ MoGe-2 输出同一次推理的 metric depth、metric point map、surface normal
 ## 启动
 
 ```bash
-cd "/Users/intdgy/Documents/New project 2/demos/moge-geometry"
+cd "realtime-depth-lab/demos/moge-geometry"
 bash scripts/start_moge_backend.sh
 ```
 
